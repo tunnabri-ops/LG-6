@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LG-6 Studio — liquid-glass tokens</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: #eef3fa; background: #0a0f1c; }
+  header { padding: 20px 24px 4px; }
+  header h1 { margin: 0; font-size: 26px; letter-spacing: .02em; }
+  header p { margin: 6px 0 0; color: #a9b8cc; max-width: 70ch; }
+  main { display: grid; grid-template-columns: minmax(280px, 360px) 1fr; gap: 20px; padding: 20px 24px 32px; align-items: start; }
+  @media (max-width: 820px) { main { grid-template-columns: 1fr; } }
+  .panel { background: #121a2b; border: 1px solid #243350; border-radius: 18px; padding: 18px; }
+  .panel h2 { font-size: 15px; margin: 0 0 14px; text-transform: uppercase; letter-spacing: .08em; color: #9fb4d0; }
+  label { display: block; font-size: 13px; color: #c6d4e8; margin: 14px 0 6px; }
+  label output { float: right; color: #fff; font-variant-numeric: tabular-nums; }
+  select, input[type="range"], input[type="color"] { width: 100%; }
+  select { padding: 10px; border-radius: 10px; background: #0d1526; color: #fff; border: 1px solid #2c3f63; font: inherit; }
+  input[type="color"] { height: 38px; padding: 2px; background: #0d1526; border: 1px solid #2c3f63; border-radius: 10px; }
+  .scene { border-radius: 24px; min-height: 460px; padding: 28px; position: relative; overflow: hidden;
+    background:
+      radial-gradient(420px 300px at 15% 20%, #ff7ab6 0%, transparent 60%),
+      radial-gradient(520px 380px at 85% 15%, #ffb35c 0%, transparent 60%),
+      radial-gradient(600px 460px at 70% 90%, #3ec6ff 0%, transparent 62%),
+      linear-gradient(135deg, #27356e, #101a3a 55%, #0b3b4a); }
+  .scene .row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin-top: 16px; }
+  .scene h3 { margin: 0 0 8px; font-size: 22px; }
+  .scene p { margin: 0; line-height: 1.55; opacity: .92; }
+  #cssOut { width: 100%; height: 320px; background: #0d1526; color: #cfe3ff; border: 1px solid #2c3f63;
+    border-radius: 12px; padding: 12px; font: 12px/1.5 ui-monospace, Menlo, Consolas, monospace; }
+  button.action { margin-top: 12px; padding: 11px 18px; border-radius: 12px; border: 0; cursor: pointer;
+    background: #4f8cff; color: #fff; font: inherit; font-weight: 600; }
+  .readout { font-variant-numeric: tabular-nums; background: #0d1526; border: 1px solid #2c3f63;
+    border-radius: 12px; padding: 12px 14px; margin-top: 16px; line-height: 1.6; font-size: 14px; }
+  .pass { color: #5eeaa0; } .fail { color: #ff8f8f; }
+</style>
+<style id="lg6-generated"></style>
+</head>
+<body>
+<header>
+  <h1>LG-6 Studio</h1>
+  <p>Pick a preset, tune the glass, check the contrast, copy the CSS. Everything runs locally in your browser — no network, no tracking.</p>
+</header>
+<main>
+  <section class="panel" aria-label="Controls">
+    <h2>Tokens</h2>
+    <label for="preset">Preset</label>
+    <select id="preset"></select>
+    <label>Blur <output id="o-blur"></output></label>
+    <input type="range" id="blur" min="0" max="60" step="1">
+    <label>Opacity / tint strength <output id="o-opacity"></output></label>
+    <input type="range" id="opacity" min="0" max="1" step="0.01">
+    <label>Corner radius <output id="o-radius"></output></label>
+    <input type="range" id="radius" min="0" max="64" step="1">
+    <label>Saturation <output id="o-saturation"></output></label>
+    <input type="range" id="saturation" min="0" max="300" step="5">
+    <label>Refraction (SVG displacement scale) <output id="o-refraction"></output></label>
+    <input type="range" id="refraction" min="0" max="80" step="1">
+    <label for="tint">Tint</label>
+    <input type="color" id="tint">
+    <label for="backdrop">Assumed backdrop (for contrast)</label>
+    <input type="color" id="backdrop">
+    <label for="textColor">Text colour</label>
+    <input type="color" id="textColor">
+    <div class="readout" id="contrast" aria-live="polite"></div>
+  </section>
+  <section>
+    <div class="scene" id="scene">
+      <div id="svgHolder"></div>
+      <div class="lg6-shell">
+        <h3>Liquid glass, tuned live</h3>
+        <p>This shell, the card and the controls below all use the generated LG-6 classes over a colourful backdrop — the same CSS shown underneath.</p>
+        <div class="row">
+          <span class="lg6-pill">Pill</span>
+          <span class="lg6-pill">Blur + saturate</span>
+          <span class="lg6-pill">Specular edge</span>
+        </div>
+        <hr class="lg6-divider" style="margin:20px 0">
+        <div class="lg6-card">
+          <p><strong>Card.</strong> Inner radius stays concentric with the shell (outer radius minus inset).</p>
+          <div class="row">
+            <button class="lg6-button" type="button">Primary action</button>
+            <button class="lg6-button" type="button">Secondary</button>
+            <input class="lg6-input" type="text" placeholder="Glass input" aria-label="Glass input">
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="panel" style="margin-top:20px">
+      <h2>Generated CSS</h2>
+      <textarea id="cssOut" readonly spellcheck="false"></textarea>
+      <button class="action" id="copy" type="button">Copy CSS</button>
+      <span id="copied" role="status" style="margin-left:10px"></span>
+    </div>
+  </section>
+</main>
+<script src="../src/lg6.js"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var presetSel = $('preset');
+  LG6.listPresets().forEach(function (p) {
+    var opt = document.createElement('option');
+    opt.value = p.name; opt.textContent = p.name + ' — ' + p.description;
+    presetSel.appendChild(opt);
+  });
+  var current = LG6.getPreset('aurora-dark').tokens;
+  presetSel.value = 'aurora-dark';
+
+  function syncControls() {
+    ['blur', 'opacity', 'radius', 'saturation', 'refraction'].forEach(function (k) { $(k).value = current[k]; });
+    $('tint').value = current.tint; $('backdrop').value = current.backdrop; $('textColor').value = current.textColor;
+  }
+  function render() {
+    var spec = { name: presetSel.value + ' (tuned)', tokens: current };
+    var css;
+    try { css = LG6.generateCSS(spec); }
+    catch (e) { $('contrast').textContent = e.message; return; }
+    $('lg6-generated').textContent = css;
+    $('cssOut').value = css;
+    $('svgHolder').innerHTML = LG6.svgRefractionFilter(current);
+    $('o-blur').textContent = current.blur + 'px';
+    $('o-opacity').textContent = Number(current.opacity).toFixed(2);
+    $('o-radius').textContent = current.radius + 'px';
+    $('o-saturation').textContent = current.saturation + '%';
+    $('o-refraction').textContent = current.refraction;
+    var composited = LG6.composite(current.tint, current.opacity, current.backdrop);
+    var ratio = LG6.contrastRatio(current.textColor, composited);
+    var best = LG6.bestTextColour(composited);
+    $('contrast').innerHTML =
+      'Composited glass: <strong>' + LG6.toHex(composited) + '</strong><br>' +
+      'Text contrast: <strong class="' + (ratio >= 4.5 ? 'pass' : 'fail') + '">' + ratio.toFixed(2) + ':1</strong> ' +
+      '(AA body ' + (ratio >= 4.5 ? 'pass' : 'fail') + ', AA large ' + (ratio >= 3 ? 'pass' : 'fail') + ')<br>' +
+      'Best of black/white here: ' + best.colour + ' at ' + best.ratio.toFixed(2) + ':1';
+  }
+  presetSel.addEventListener('change', function () {
+    current = LG6.getPreset(presetSel.value).tokens; syncControls(); render();
+  });
+  ['blur', 'radius', 'saturation', 'refraction'].forEach(function (k) {
+    $(k).addEventListener('input', function () { current[k] = Number($(k).value); render(); });
+  });
+  $('opacity').addEventListener('input', function () { current.opacity = Number($('opacity').value); render(); });
+  ['tint', 'backdrop', 'textColor'].forEach(function (k) {
+    $(k).addEventListener('input', function () { current[k] = $(k).value; render(); });
+  });
+  $('copy').addEventListener('click', function () {
+    var done = function () { $('copied').textContent = 'Copied.'; };
+    if (navigator.clipboard && navigator.clipboard.writeText)
+      navigator.clipboard.writeText($('cssOut').value).then(done, function () {
+        $('cssOut').select(); document.execCommand('copy'); done();
+      });
+    else { $('cssOut').select(); document.execCommand('copy'); done(); }
+  });
+  syncControls(); render();
+})();
+</script>
+</body>
+</html>
